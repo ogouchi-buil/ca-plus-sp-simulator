@@ -34,6 +34,15 @@ button.primary{background:#176e58;color:white;border-color:#176e58}
 .muted{color:#667770;font-size:12px;line-height:1.65}
 .status{padding:10px;background:#f0f5f2;border-radius:8px;font-size:13px;margin-top:10px}
 input[type=range]{cursor:pointer}
+.diagram{position:relative;overflow:hidden}
+.rain-layer{position:absolute;inset:0 0 auto;height:78px;pointer-events:none;z-index:5;overflow:hidden;opacity:0;transition:opacity .2s}
+.raindrop{position:absolute;top:-20px;width:2px;height:15px;border-radius:3px;background:linear-gradient(to bottom,#9bdcff,#168bd0);transform:rotate(13deg);animation:rainfall .62s linear infinite}
+@keyframes rainfall{to{transform:translate(10px,105px) rotate(13deg);opacity:.15}}
+.surface-water{position:absolute;left:0;right:0;top:69px;height:0;background:linear-gradient(180deg,#59b9e9aa,#168bd088);z-index:4;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#073b5a;font-size:11px;font-weight:700;transition:height .2s;pointer-events:none}
+.surface-water span{white-space:nowrap;opacity:0}
+.spill-layer{position:absolute;left:0;right:0;top:75px;height:78px;z-index:6;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .2s}
+.spill-stream{position:absolute;top:-3px;width:5px;height:36px;border-radius:5px;background:linear-gradient(#8edaff,#168bd0);box-shadow:0 0 5px #4ab8ec88;animation:spillflow .55s linear infinite}
+@keyframes spillflow{to{transform:translateY(85px);opacity:.1}}
 @media(max-width:520px){main{padding:0 10px 28px}.panel{padding:13px}.control{grid-template-columns:1fr 82px}}
 </style>
 </head>
@@ -52,7 +61,10 @@ input[type=range]{cursor:pointer}
 <div class="metric"><small>浸透強度 Fc</small><strong id="Fc">—</strong><small>mm/h</small></div>
 <div class="metric"><small>貯留完了まで</small><strong id="delay">—</strong><small>経過時間</small></div>
 </div><table><tbody id="resultRows"></tbody></table><p class="muted" id="calcNote"></p></section>
-<section class="panel"><h2>浸透・貯留アニメーション</h2><div class="diagram">
+<section class="panel"><h2>浸透・貯留アニメーション</h2><div class="diagram" id="diagram">
+<div class="rain-layer" id="rainLayer" aria-hidden="true"></div>
+<div class="surface-water" id="surfaceWater"><span>表面に水がたまっています</span></div>
+<div class="spill-layer" id="spillLayer" aria-hidden="true"></div>
 <div class="arrow">↓ 雨水流入（Q1）</div>
 <div class="layer ca"><div class="fill" id="waterCA"></div><span>上層 CAプラス</span><span id="caLabel">0 / 0 m³</span></div>
 <div class="arrow">↑ SP満水後、CAプラスへ貯留</div>
@@ -108,12 +120,41 @@ let max=Math.max(1,(delay??1)+1);$('time').max=max;t=Math.min(t,max);render();
 function render(){
 let incoming=c.net*t,stored=Math.min(c.cap,incoming),sp=Math.min(stored,c.capSP),ca=Math.min(Math.max(0,stored-c.capSP),c.capCA),inf=c.Q*t,overflow=Math.max(0,incoming-c.cap);
 $('waterSP').style.height=(c.capSP?sp/c.capSP*100:0)+'%';$('waterCA').style.height=(c.capCA?ca/c.capCA*100:0)+'%';
+const raining=t>0 && c.Q1>0;
+const rainLayer=$('rainLayer');
+if(raining){
+  rainLayer.style.opacity='1';
+  if(!rainLayer.children.length){
+    for(let i=0;i<34;i++){
+      const drop=document.createElement('i');drop.className='raindrop';
+      drop.style.left=(2+(i*29)%97)+'%';
+      drop.style.animationDelay=(-((i*17)%62)/100)+'s';
+      drop.style.animationDuration=(.48+(i%5)*.09)+'s';
+      rainLayer.appendChild(drop);
+    }
+  }
+}else{rainLayer.style.opacity='0';rainLayer.innerHTML=''}
+const spilling=overflow>0;
+const surface=$('surfaceWater'),spillLayer=$('spillLayer');
+surface.style.height=spilling?'24px':'0px';
+surface.querySelector('span').style.opacity=spilling?'1':'0';
+if(spilling){
+  spillLayer.style.opacity='1';
+  if(!spillLayer.children.length){
+    for(let i=0;i<17;i++){
+      const stream=document.createElement('i');stream.className='spill-stream';
+      stream.style.left=(3+i*5.8)+'%';
+      stream.style.animationDelay=(-i*.075)+'s';
+      spillLayer.appendChild(stream);
+    }
+  }
+}else{spillLayer.style.opacity='0';spillLayer.innerHTML=''}
 $('spLabel').textContent=`${fmt(sp)} / ${fmt(c.capSP)} m³`;$('caLabel').textContent=`${fmt(ca)} / ${fmt(c.capCA)} m³`;
 $('groundLabel').textContent='浸透累計 '+fmt(inf)+' m³';
 $('storedNow').textContent=fmt(stored)+' m³';$('storedPct').textContent=(c.cap?fmt(stored/c.cap*100,1):'0.0')+'%';
 $('infilNow').textContent=fmt(inf)+' m³';$('overflowNow').textContent=fmt(overflow)+' m³';
 $('clock').textContent=clock(t);$('decimal').textContent=fmt(t)+' h 経過';$('time').value=t;
-$('stage').textContent=t===0?'開始前：雨水はまだ流入していません。':c.net===0?'全量浸透：空隙への貯留は発生しません。':c.cap===0?'貯留容量0：余剰水は表面溢水として計上されます。':overflow>0?'表面溢水中：SPとCAプラスが満水です。':sp<c.capSP?'SP貯留中：下層SPに雨水がたまっています。':ca<c.capCA?'CAプラス貯留中：上層CAプラスに雨水がたまっています。':'両層が満水です。';
+$('stage').textContent=t===0?'開始前：再生すると雨粒が降り始めます。':c.net===0?'降雨中・全量浸透：空隙への貯留は発生しません。':c.cap===0?'降雨中・表面溢水：貯留容量がないため余剰水が流れ落ちます。':overflow>0?'降雨中・表面溢水：SPとCAプラスが満水になり、表面から水が流れ落ちています。':sp<c.capSP?'降雨中・SP貯留：雨粒が降り、下層SPに雨水がたまっています。':ca<c.capCA?'降雨中・CAプラス貯留：雨粒が降り、上層CAプラスに雨水がたまっています。':'降雨中：両層が満水です。';
 }
 function pause(){playing=false;cancelAnimationFrame(raf);$('play').textContent='▶ 再生'}
 function tick(now){if(!playing)return;if(!last)last=now;t+=(now-last)/1000*.12*+$('speed').value;last=now;if(t>=+$('time').max){t=+$('time').max;pause()}render();if(playing)raf=requestAnimationFrame(tick)}
