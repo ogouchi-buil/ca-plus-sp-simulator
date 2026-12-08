@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173d35">
+<title>CAプラス・SP 雨水貯留シミュレーション</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#182a27;background:#f3f6f4}
+*{box-sizing:border-box}body{margin:0}header{background:#173d35;color:white;padding:24px max(18px,calc((100% - 1080px)/2))}
+header h1{font-size:clamp(21px,4vw,30px);margin:0 0 7px}header p{margin:0;color:#d5e5df;font-size:14px}
+main{max-width:1080px;margin:22px auto;padding:0 16px 40px;display:grid;gap:16px}
+.panel{background:white;border:1px solid #dce6e1;border-radius:14px;padding:17px;box-shadow:0 3px 12px #183b3010}
+h2{font-size:17px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
+label{font-size:13px;color:#53645e;display:block;margin-bottom:5px}
+input[type=number]{width:100%;padding:9px;border:1px solid #cbd8d1;border-radius:8px;font:inherit}
+input[type=range]{width:100%;accent-color:#197a62}
+.control{display:grid;grid-template-columns:1fr 92px;gap:9px;align-items:center}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
+.metric{background:#f0f5f2;padding:12px;border-radius:10px;min-width:0}
+.metric small{color:#5c7068}.metric strong{display:block;font-size:21px;margin:3px 0;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}td{padding:9px 5px;border-bottom:1px solid #e5ece8}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.diagram{height:320px;display:flex;flex-direction:column;gap:8px;background:#eef3f0;padding:15px;border-radius:12px}
+.layer{position:relative;flex:1;border:1px solid #8b978e;border-radius:7px;overflow:hidden;min-height:65px;display:flex;justify-content:space-between;align-items:flex-start;padding:10px;color:#26342e;font-size:13px;font-weight:650}
+.ca{background:#c9aa7d}.sp{background:#aaa}.ground{background:#806c59;color:white;align-items:center;justify-content:center;flex-direction:column}
+.fill{position:absolute;bottom:0;left:0;right:0;background:#299bd0aa;transition:height .15s;pointer-events:none}
+.layer span{position:relative;z-index:1;text-shadow:0 1px #ffffff70}
+.arrow{text-align:center;color:#1676a5;font-size:12px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin-top:12px}
+.stat{background:#f0f5f2;border-radius:9px;padding:10px}.stat small{display:block;color:#62736c}.stat b{font-size:19px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+button{border:1px solid #b9cbc2;border-radius:8px;background:white;padding:9px 14px;font:inherit;cursor:pointer}
+button.primary{background:#176e58;color:white;border-color:#176e58}
+.muted{color:#667770;font-size:12px;line-height:1.65}
+.status{padding:10px;background:#f0f5f2;border-radius:8px;font-size:13px;margin-top:10px}
+input[type=range]{cursor:pointer}
+@media(max-width:520px){main{padding:0 10px 28px}.panel{padding:13px}.control{grid-template-columns:1fr 82px}}
+</style>
+</head>
+<body>
+<header><h1>CAプラス・SP 雨水貯留シミュレーション</h1><p>空隙率・降雨条件・層厚を変更し、浸透と貯留の時間変化を確認できます。</p></header>
+<main>
+<section class="panel"><h2>降雨・集水条件</h2><div class="grid" id="rainControls"></div></section>
+<section class="panel"><h2>雨庭・基盤条件</h2><div class="grid" id="layerControls"></div></section>
+<section class="panel"><h2>空隙率の設定</h2><div class="grid" id="porosityControls"></div><p class="muted">数値入力は0～100％。スライダーは操作しやすい0～80％です。</p></section>
+<section class="panel"><h2>浸透計算条件</h2><div class="grid" id="infilControls"></div></section>
+<section class="panel"><h2>計算結果</h2><div class="metrics">
+<div class="metric"><small>比浸透量（Kf）</small><strong id="Kf">—</strong><small>m²</small></div>
+<div class="metric"><small>基準浸透量（Qf）</small><strong id="Qf">—</strong><small>m³/h</small></div>
+<div class="metric"><small>対策雨量（Q1）</small><strong id="Q1">—</strong><small>m³/h</small></div>
+<div class="metric"><small>設計浸透量（Q）</small><strong id="Q">—</strong><small>m³/h</small></div>
+<div class="metric"><small>浸透強度 Fc</small><strong id="Fc">—</strong><small>mm/h</small></div>
+<div class="metric"><small>貯留完了まで</small><strong id="delay">—</strong><small>経過時間</small></div>
+</div><table><tbody id="resultRows"></tbody></table><p class="muted" id="calcNote"></p></section>
+<section class="panel"><h2>浸透・貯留アニメーション</h2><div class="diagram">
+<div class="arrow">↓ 雨水流入（Q1）</div>
+<div class="layer ca"><div class="fill" id="waterCA"></div><span>上層 CAプラス</span><span id="caLabel">0 / 0 m³</span></div>
+<div class="arrow">↑ SP満水後、CAプラスへ貯留</div>
+<div class="layer sp"><div class="fill" id="waterSP"></div><span>下層 SP</span><span id="spLabel">0 / 0 m³</span></div>
+<div class="arrow">↓ 地盤へ浸透（Q）</div>
+<div class="layer ground"><span>既存地盤</span><span id="groundLabel">浸透累計 0 m³</span></div>
+</div><div class="status" id="stage">開始前：雨水はまだ流入していません。</div>
+<div class="stats">
+<div class="stat"><small>現在の貯留量</small><b id="storedNow">0.000 m³</b></div>
+<div class="stat"><small>貯留率</small><b id="storedPct">0.0%</b></div>
+<div class="stat"><small>地盤への浸透累計</small><b id="infilNow">0.000 m³</b></div>
+<div class="stat"><small>表面溢水累計</small><b id="overflowNow">0.000 m³</b></div>
+</div>
+<p><b id="clock">0時間00分</b> <span class="muted" id="decimal">0.000 h 経過</span></p>
+<label for="time">時間操作</label><input id="time" type="range" min="0" max="5" step=".001" value="0">
+<div class="actions"><button class="primary" id="play">▶ 再生</button><button id="pause">Ⅱ 一時停止</button><button id="reset">↺ リセット</button><label for="speed">再生速度</label><select id="speed"><option value="1">1倍</option><option value="2" selected>2倍</option><option value="5">5倍</option><option value="10">10倍</option></select></div>
+<p class="muted">模式図は水収支に基づく簡易モデルです。実際の不飽和浸透、層内の水分分布、材料ごとの流動特性を再現するものではありません。</p></section>
+<section class="panel"><h2>計算式・前提</h2><p class="muted">CAプラス貯留量＝上層厚×底面積×CAプラス空隙率。SP貯留量＝下層厚×底面積×SP空隙率。貯留流量＝max（対策雨量Q1－設計浸透量Q, 0）。SPが先に満水となり、その後CAプラスへ貯留します。両層が満杯になった後の余剰水は表面溢水として計上します。</p><p class="muted">比浸透量の式は、画面内の簡易計算式（Kf＝aH＋b）を使用しています。正式な設計・申請用途では、採用する設計基準、材料試験値、現地条件に照らして式・係数を確認してください。</p></section>
+</main>
+<script>
+(()=>{
+const defaults={I:100,A:100,C:1,W:10,L:10,upper:.3,lower:.2,caPorosity:25,spPorosity:40,k0:.036,alpha:.81};
+const p={...defaults};let c={},t=0,playing=false,last=0,raf=0;
+const specs=[
+['rainControls',[['I','対策降雨強度 I','mm/h',0,300,1],['A','集水面積 A','m²',1,1000,1],['C','流出係数 C','',0,1,.01]]],
+['layerControls',[['W','幅 W','m',.1,50,.1],['L','長さ L','m',.1,50,.1],['upper','上層材 CAプラス厚','m',0,1,.01],['lower','下層材 SP厚','m',0,1,.01]]],
+['porosityControls',[['caPorosity','CAプラス空隙率','%',0,80,1],['spPorosity','SP空隙率','%',0,80,1]]],
+['infilControls',[['k0','地盤の透水係数 k0','m/h',0,.2,.001],['alpha','影響係数 α','',0,1,.01]]]
+];
+const $=id=>document.getElementById(id),fmt=(v,n=3)=>Number(v).toLocaleString('ja-JP',{minimumFractionDigits:n,maximumFractionDigits:n});
+function makeControls(){
+ specs.forEach(([id,items])=>items.forEach(([key,name,unit,min,max,step])=>{
+ const wrap=document.createElement('div');wrap.innerHTML=`<label>${name}${unit?'（'+unit+'）':''}</label><div class="control"><input type="range" min="${min}" max="${max}" step="${step}" value="${defaults[key]}" id="r-${key}"><input type="number" min="0" max="${key.includes('Porosity')?100:100000}" step="${step}" value="${defaults[key]}" id="n-${key}"></div>`;
+ $(id).append(wrap);
+ const r=$('r-'+key),n=$('n-'+key);
+ r.addEventListener('input',()=>{p[key]=+r.value;n.value=r.value;calculate()});
+ n.addEventListener('change',()=>{let v=Number(n.value);if(!Number.isFinite(v))v=p[key];v=Math.max(0,Math.min(key.includes('Porosity')?100:100000,v));p[key]=v;n.value=v;r.value=Math.min(+r.max,v);calculate()});
+ }));
+}
+const clock=h=>{let m=Math.max(0,Math.floor(h*60+1e-7));return Math.floor(m/60)+'時間'+String(m%60).padStart(2,'0')+'分'};
+function calculate(){
+let {I,A,C,W,L,upper,lower,caPorosity,spPorosity,k0,alpha}=p;
+let Af=W*L,H=upper+lower,a=3.297*L+(1.971*W+4.663),b=(1.401*W+.684)*L+(1.214*W-.834);
+let Kf=a*H+b,Qf=k0*Kf,Q=alpha*Qf,Q1=I*A*C/1000,capCA=upper*Af*caPorosity/100,capSP=lower*Af*spPorosity/100,cap=capCA+capSP,net=Math.max(0,Q1-Q),delay=net>0?cap/net:null,Fc=A*C>0?Q/(A*C)*1000:null;
+c={Af,H,a,b,Kf,Qf,Q,Q1,capCA,capSP,cap,net,delay,Fc};
+[['Kf',fmt(Kf,4)],['Qf',fmt(Qf,5)],['Q1',fmt(Q1)],['Q',fmt(Q,6)],['Fc',Fc===null?'—':fmt(Fc)]].forEach(([id,v])=>$(id).textContent=v);
+const rows=[['底面積 Af',fmt(Af)+' m²'],['設計水頭 H',fmt(H)+' m'],['係数 a',fmt(a)],['係数 b',fmt(b)],['CAプラス空隙率',fmt(caPorosity,1)+'%'],['SP空隙率',fmt(spPorosity,1)+'%'],['CAプラス貯留量',fmt(capCA)+' m³'],['SP貯留量',fmt(capSP)+' m³'],['空隙貯留量合計',fmt(cap)+' m³'],['SP満水まで',net>0?clock(capSP/net):'貯留なし'],['全層満水まで',delay===null?'貯留不要':clock(delay)]];
+$('resultRows').innerHTML=rows.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('');
+$('delay').textContent=delay===null?'不要':fmt(delay);
+$('calcNote').textContent=Q1>Q?`Q1 − Q = ${fmt(net,5)} m³/h：余剰雨水が貯留されます。`:'Q1 ≤ Q：計算上、流入雨水は全量浸透可能です。';
+let max=Math.max(1,(delay??1)+1);$('time').max=max;t=Math.min(t,max);render();
+}
+function render(){
+let incoming=c.net*t,stored=Math.min(c.cap,incoming),sp=Math.min(stored,c.capSP),ca=Math.min(Math.max(0,stored-c.capSP),c.capCA),inf=c.Q*t,overflow=Math.max(0,incoming-c.cap);
+$('waterSP').style.height=(c.capSP?sp/c.capSP*100:0)+'%';$('waterCA').style.height=(c.capCA?ca/c.capCA*100:0)+'%';
+$('spLabel').textContent=`${fmt(sp)} / ${fmt(c.capSP)} m³`;$('caLabel').textContent=`${fmt(ca)} / ${fmt(c.capCA)} m³`;
+$('groundLabel').textContent='浸透累計 '+fmt(inf)+' m³';
+$('storedNow').textContent=fmt(stored)+' m³';$('storedPct').textContent=(c.cap?fmt(stored/c.cap*100,1):'0.0')+'%';
+$('infilNow').textContent=fmt(inf)+' m³';$('overflowNow').textContent=fmt(overflow)+' m³';
+$('clock').textContent=clock(t);$('decimal').textContent=fmt(t)+' h 経過';$('time').value=t;
+$('stage').textContent=t===0?'開始前：雨水はまだ流入していません。':c.net===0?'全量浸透：空隙への貯留は発生しません。':c.cap===0?'貯留容量0：余剰水は表面溢水として計上されます。':overflow>0?'表面溢水中：SPとCAプラスが満水です。':sp<c.capSP?'SP貯留中：下層SPに雨水がたまっています。':ca<c.capCA?'CAプラス貯留中：上層CAプラスに雨水がたまっています。':'両層が満水です。';
+}
+function pause(){playing=false;cancelAnimationFrame(raf);$('play').textContent='▶ 再生'}
+function tick(now){if(!playing)return;if(!last)last=now;t+=(now-last)/1000*.12*+$('speed').value;last=now;if(t>=+$('time').max){t=+$('time').max;pause()}render();if(playing)raf=requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(playing)return;if(t>=+$('time').max)t=0;playing=true;last=0;$('play').textContent='▶ 再生中';raf=requestAnimationFrame(tick)};
+$('pause').onclick=pause;$('reset').onclick=()=>{pause();t=0;render()};$('time').oninput=()=>{pause();t=+$('time').value;render()};
+makeControls();calculate();
+})();
+</script>
+</body></html>
