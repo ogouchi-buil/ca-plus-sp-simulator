@@ -2,13 +2,13 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>設計浸透量</title>
+<title>雨水貯留遅延シミュレーション</title>
 <style>
-:root{font-family:system-ui,sans-serif;color:#20332d;background:#f2f6f3}*{box-sizing:border-box}body{margin:0}header{background:#173d35;color:white;padding:20px max(16px,calc((100% - 1050px)/2))}h1{font-size:24px;margin:0}main{max-width:1050px;margin:20px auto;padding:0 14px 40px;display:grid;gap:14px}.panel{background:white;border:1px solid #dce6e1;border-radius:12px;padding:16px}h2{font-size:17px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.field label{display:block;font-size:13px;margin-bottom:5px}.pair{display:grid;grid-template-columns:1fr 82px;gap:8px;align-items:center}input[type=number],select{width:100%;padding:8px;border:1px solid #cbd8d1;border-radius:7px;font:inherit;background:white}input[type=range]{width:100%;accent-color:#197a62}.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}.metric{background:#f0f5f2;border-radius:8px;padding:11px}.metric small{display:block;color:#53645e}.metric strong{display:block;font-size:20px;margin-top:4px}.layer-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}.layer-card{border:1px solid #dce6e1;border-radius:9px;padding:12px}.layer-card h3{font-size:15px;margin:0 0 10px}.layer-card .field{margin-top:9px}.diagram{min-height:310px;display:flex;flex-direction:column;gap:7px;background:#eef3f0;padding:12px;border-radius:9px;overflow:hidden;position:relative}.layer{position:relative;flex:1;min-height:65px;border:1px solid #8b978e;border-radius:7px;overflow:hidden;display:flex;justify-content:space-between;align-items:flex-start;padding:11px;color:#26342e;font-size:13px;font-weight:650}.upper{background:#c6a77b}.lower{background:#aaa}.ground{background:#806c59;color:white;align-items:center;justify-content:center;flex-direction:column}.fill{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,#7edaffaa,#168bc9cc);transition:height .12s}.layer span{position:relative;z-index:1;text-shadow:0 1px #ffffff70}.ground span{text-shadow:none}.arrow{text-align:center;color:#1676a5;font-size:12px;font-weight:700}.surface-water{display:none;position:relative;flex:0 0 0;height:0;overflow:visible;align-items:center;justify-content:center;background:linear-gradient(180deg,#a9eaff,#078bc8);color:white;font-size:14px;font-weight:800;border-radius:8px;z-index:5}.surface-water.active{display:flex;flex:0 0 38px;height:38px;border:2px solid #087eb5;box-shadow:0 4px 12px #087eb977,inset 0 3px 8px #ffffffb0;animation:waterPulse 1.3s ease-in-out infinite alternate}.surface-label{position:relative;z-index:2;padding:4px 16px;border-radius:20px;background:#045276;color:#fff;letter-spacing:.05em;box-shadow:0 2px 5px #004c6b88}.spill{display:none;position:absolute;top:27px;width:13px;height:38px;border-radius:0 0 8px 8px;background:linear-gradient(90deg,#078bc8,#d7f8ff 48%,#078bc8);box-shadow:0 3px 8px #087eb988;z-index:8}.surface-water.active .spill{display:block;animation:spillFlow .38s ease-in-out infinite alternate}.spill-left{left:3%}.spill-right{right:3%}@keyframes waterPulse{from{filter:saturate(.95)}to{filter:saturate(1.2)}}@keyframes spillFlow{from{height:23px;opacity:.75}to{height:37px;opacity:1}}.actions{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}.actions button{border:1px solid #b9cbc2;border-radius:8px;background:white;padding:8px 12px;font-size:15px;cursor:pointer}.actions button.primary{background:#176e58;color:white;border-color:#176e58}.actions input{flex:1;min-width:150px}.muted{font-size:12px;color:#667770}table{width:100%;border-collapse:collapse;font-size:13px}td{padding:8px;border-bottom:1px solid #e5ece8}td:last-child{text-align:right}.status{padding:10px;background:#f0f5f2;border-radius:8px;font-size:13px;margin-top:10px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-top:12px}.stat{background:#f0f5f2;border-radius:8px;padding:10px}.stat small{display:block;color:#5c7068}.stat b{display:block;font-size:18px;margin-top:3px}@media(max-width:520px){main{padding:0 9px 24px}.panel{padding:12px}}
+:root{font-family:system-ui,sans-serif;color:#20332d;background:#f2f6f3}*{box-sizing:border-box}body{margin:0}header{background:#173d35;color:white;padding:20px max(16px,calc((100% - 1050px)/2))}h1{font-size:24px;margin:0}main{max-width:1050px;margin:20px auto;padding:0 14px 40px;display:grid;gap:14px}.panel{background:white;border:1px solid #dce6e1;border-radius:12px;padding:16px}h2{font-size:17px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.field label{display:block;font-size:13px;margin-bottom:5px}.pair{display:grid;grid-template-columns:1fr 82px;gap:8px;align-items:center}input[type=number],select{width:100%;padding:8px;border:1px solid #cbd8d1;border-radius:7px;font:inherit;background:white}input[type=range]{width:100%;accent-color:#197a62}.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}.metric{background:#f0f5f2;border-radius:8px;padding:11px}.metric small{display:block;color:#53645e}.metric strong{display:block;font-size:20px;margin-top:4px}.layer-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}.layer-card{border:1px solid #dce6e1;border-radius:9px;padding:12px}.layer-card h3{font-size:15px;margin:0 0 10px}.layer-card .field{margin-top:9px}.diagram{min-height:310px;display:flex;flex-direction:column;gap:7px;background:#eef3f0;padding:12px;border-radius:9px;overflow:hidden;position:relative}.layer{position:relative;flex:1;min-height:65px;border:1px solid #8b978e;border-radius:7px;overflow:hidden;display:flex;justify-content:space-between;align-items:flex-start;padding:11px;color:#26342e;font-size:13px;font-weight:650}.upper{background:#c6a77b}.lower{background:#aaa}.ground{background:#806c59;color:white;align-items:center;justify-content:center;flex-direction:column}.fill{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,#7edaffaa,#168bc9cc);transition:height .12s}.layer span{position:relative;z-index:1;text-shadow:0 1px #ffffff70}.ground span{text-shadow:none}.arrow{text-align:center;color:#1676a5;font-size:12px;font-weight:700}.rain{position:absolute;inset:0 0 auto;height:78px;pointer-events:none;overflow:hidden;z-index:4}.drop{position:absolute;top:-16px;width:2px;height:15px;background:#168bd0;border-radius:2px;animation:fall .62s linear infinite}@keyframes fall{to{transform:translate(9px,95px);opacity:.12}}.surface-water{display:none;position:relative;flex:0 0 0;height:0;overflow:visible;align-items:center;justify-content:center;background:linear-gradient(180deg,#a9eaff,#078bc8);color:white;font-size:14px;font-weight:800;border-radius:8px;z-index:5}.surface-water.active{display:flex;flex:0 0 38px;height:38px;border:2px solid #087eb5;box-shadow:0 4px 12px #087eb977,inset 0 3px 8px #ffffffb0;animation:waterPulse 1.3s ease-in-out infinite alternate}.surface-label{position:relative;z-index:2;padding:4px 16px;border-radius:20px;background:#045276;color:#fff;letter-spacing:.05em;box-shadow:0 2px 5px #004c6b88}.spill{display:none;position:absolute;top:27px;width:13px;height:38px;border-radius:0 0 8px 8px;background:linear-gradient(90deg,#078bc8,#d7f8ff 48%,#078bc8);box-shadow:0 3px 8px #087eb988;z-index:8}.surface-water.active .spill{display:block;animation:spillFlow .38s ease-in-out infinite alternate}.spill-left{left:3%}.spill-right{right:3%}@keyframes waterPulse{from{filter:saturate(.95)}to{filter:saturate(1.2)}}@keyframes spillFlow{from{height:23px;opacity:.75}to{height:37px;opacity:1}}.actions{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}.actions button{border:1px solid #b9cbc2;border-radius:8px;background:white;padding:8px 12px;font-size:15px;cursor:pointer}.actions button.primary{background:#176e58;color:white;border-color:#176e58}.actions input{flex:1;min-width:150px}.muted{font-size:12px;color:#667770}table{width:100%;border-collapse:collapse;font-size:13px}td{padding:8px;border-bottom:1px solid #e5ece8}td:last-child{text-align:right}.status{padding:10px;background:#f0f5f2;border-radius:8px;font-size:13px;margin-top:10px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-top:12px}.stat{background:#f0f5f2;border-radius:8px;padding:10px}.stat small{display:block;color:#5c7068}.stat b{display:block;font-size:18px;margin-top:3px}@media(max-width:520px){main{padding:0 9px 24px}.panel{padding:12px}}
 </style>
 </head>
 <body>
-<header><h1>設計浸透量</h1></header>
+<header><h1>雨水貯留遅延シミュレーション</h1></header>
 <main>
 <section class="panel"><h2>必須入力</h2><div class="grid" id="required"></div></section>
 <section class="panel">
@@ -116,7 +116,7 @@ function calculate(){
  ];
  $('results').innerHTML=rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
  buildDiagram();
- const max=delay===null?Math.max(1,storage/Math.max(Q,1)):Math.max(delay*1.5,1);
+ const max=delay===null?Math.max(2,storage/Math.max(Q,0.1)+2):Math.max(delay*1.5,1);
  $('time').max=max;render();
 }
 function buildDiagram(){
@@ -131,21 +131,60 @@ function buildDiagram(){
  const ground=document.createElement('div');ground.className='layer ground';ground.innerHTML='<span>既存地盤</span>';host.append(ground);
  $('liveStats').innerHTML='<div class="stat"><small>現在の貯留量</small><b id="stored">0.000 m³</b></div><div class="stat"><small>貯留率</small><b id="percent">0.0%</b></div><div class="stat"><small>地盤への浸透累計</small><b id="infil">0.000 m³</b></div><div class="stat"><small>地表面への溢水累計</small><b id="overflow">0.000 m³</b></div>';
 }
+function simulate(hours){
+ const layers=result.layers,n=layers.length,stores=Array(n).fill(0);
+ let infiltration=0,overflow=0;
+ const area=result.area,dt=.01,steps=Math.ceil(hours/dt);
+ const groundRate=Math.min(state.k0*result.Kf*state.alpha,
+   layers[n-1].k*3600*area);
+ const transferRates=layers.slice(0,-1).map(l=>l.k*3600*area);
+ for(let j=0;j<steps;j++){
+  const step=Math.min(dt,hours-j*dt);if(step<=0)break;
+  stores[0]+=result.Q1*step;
+  const bottom=n-1;
+  const out=Math.min(stores[bottom],groundRate*step);
+  stores[bottom]-=out;infiltration+=out;
+  for(let i=bottom-1;i>=0;i--){
+   const free=Math.max(0,layers[i+1].capacity-stores[i+1]);
+   const flow=Math.min(stores[i],transferRates[i]*step,free);
+   stores[i]-=flow;stores[i+1]+=flow;
+  }
+  for(let i=0;i<n;i++){
+   const excess=Math.max(0,stores[i]-layers[i].capacity);
+   stores[i]-=excess;overflow+=excess;
+  }
+ }
+ return {stores,infiltration,overflow,groundRate,transferRates};
+}
 function render(){
- const h=Number($('time').value),net=Math.max(0,result.Q1-result.Q),incoming=net*h;
- let remaining=Math.min(incoming,result.storage),stored=0;
- result.layers.forEach((l,i)=>{
-  const amount=Math.min(l.capacity,remaining);remaining-=amount;stored+=amount;
-  $('fill'+i).style.height=(l.capacity?amount/l.capacity*100:0)+'%';
-  $('label'+i).textContent=fmt(amount)+' / '+fmt(l.capacity)+' m³';
+ const h=Number($('time').value),v=simulate(h);
+ const stored=v.stores.reduce((a,b)=>a+b,0);
+ v.stores.forEach((amount,i)=>{
+  $('fill'+i).style.height=(result.layers[i].capacity?amount/result.layers[i].capacity*100:0)+'%';
+  $('label'+i).textContent=fmt(amount)+' / '+fmt(result.layers[i].capacity)+' m³';
  });
- const overflow=Math.max(0,incoming-result.storage);
- const infiltration=Math.min(result.Q1,result.Q)*h;
- $('stored').textContent=fmt(stored)+' m³';$('percent').textContent=fmt(result.storage?stored/result.storage*100:0,1)+'%';
- $('infil').textContent=fmt(infiltration)+' m³';$('overflow').textContent=fmt(overflow)+' m³';
- const surface=$('surfaceWater');surface.classList.toggle('active',overflow>1e-9);
- $('stage').textContent=h===0?'開始前：雨水はまだ流入していません。':overflow>1e-9?'表面に水がたまっています':stored>0?'雨水が上層から下層へ貯留されています':'雨水が地盤へ浸透しています。';
- const mins=Math.floor(h*60+1e-7);$('clock').textContent=Math.floor(mins/60)+'時間'+String(mins%60).padStart(2,'0')+'分';
+ $('stored').textContent=fmt(stored)+' m³';
+ $('percent').textContent=fmt(result.storage?stored/result.storage*100:0,1)+'%';
+ $('infil').textContent=fmt(v.infiltration)+' m³';
+ $('overflow').textContent=fmt(v.overflow)+' m³';
+ const rainFx=$('rainFx');
+ if(h>0){
+  rainFx.style.opacity=1;
+  if(!rainFx.children.length){
+   for(let i=0;i<32;i++){
+    const d=document.createElement('i');d.className='drop';
+    d.style.left=(i*37%100)+'%';d.style.animationDelay=-(i%8)*.075+'s';rainFx.append(d);
+   }
+  }
+ }else{rainFx.style.opacity=0;rainFx.innerHTML=''}
+ const surface=$('surfaceWater');
+ surface.classList.toggle('active',v.overflow>1e-9);
+ $('stage').textContent=h===0?'開始前：雨水はまだ流入していません。':
+  v.overflow>1e-9?'表面に水がたまっています。各層の貯留容量を超えた雨水が溢水しています。':
+  stored>1e-6?'降雨中：上層から下層へ、各層の透水係数に応じて雨水が流れ、既存地盤へ浸透しています。':
+  '雨水は既存地盤へ浸透しています。';
+ const mins=Math.floor(h*60+1e-7);
+ $('clock').textContent=Math.floor(mins/60)+'時間'+String(mins%60).padStart(2,'0')+'分';
  $('decimal').textContent=fmt(h)+' h 経過';
 }
 function stop(){playing=false;cancelAnimationFrame(raf);last=0;$('play').textContent='▶ 再生'}
