@@ -168,7 +168,7 @@ function render(){
  $('infil').textContent=fmt(v.infiltration)+' m³';
  $('overflow').textContent=fmt(v.overflow)+' m³';
  const rainFx=$('rainFx');
- if(h>0){
+ if(h>0 && state.intensity>0){
   rainFx.style.opacity=1;
   if(!rainFx.children.length){
    for(let i=0;i<32;i++){
