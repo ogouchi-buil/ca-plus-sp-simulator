@@ -14,8 +14,10 @@
 <section class="panel"><h2>基盤・材料条件</h2>
 <div class="grid">
 <div class="field"><label for="layerCount">層構成</label><select id="layerCount"><option value="1">1層</option><option value="2">2層</option></select></div>
-<div class="field"><label for="ground">既存地盤の設計浸透強度（mm/h）</label><input type="number" id="ground" min="0" max="500" step="0.5" value="10"></div>
-<div class="field"><label for="area">施工面積（m²）</label><input type="number" id="area" min="1" max="5000" step="1" value="100"></div>
+<div class="field"><label for="width">雨庭の幅 W（m）</label><input type="number" id="width" min="0.1" max="1000" step="0.1" value="10"></div>
+<div class="field"><label for="length">雨庭の長さ L（m）</label><input type="number" id="length" min="0.1" max="1000" step="0.1" value="10"></div>
+<div class="field"><label for="ground">地盤の透水係数 k0（m/h）</label><input type="number" id="ground" min="0" max="10" step="0.001" value="0.036"></div>
+<div class="field"><label for="alpha">影響係数 α</label><input type="number" id="alpha" min="0" max="1" step="0.01" value="0.81"></div>
 </div>
 <div id="layerSettings" class="grid" style="margin-top:14px"></div>
 <p class="muted">材料を選択すると、各材料の初期値（飽和透水係数・空隙率・層厚）が設定されます。数値は必要に応じて変更できます。</p>
@@ -25,6 +27,7 @@
 <div class="metric"><small>基盤の通水能力</small><strong id="materialRate">—</strong><small>m³/h</small></div>
 <div class="metric"><small>地盤設計浸透能力</small><strong id="groundRate">—</strong><small>m³/h</small></div>
 <div class="metric"><small>実効浸透能力</small><strong id="effectiveRate">—</strong><small>m³/h</small></div>
+<div class="metric"><small>遅延効果（Excel式）</small><strong id="delayEffect">—</strong><small id="delayNote">—</small></div>
 </div><table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:12px"><tbody id="resultRows"></tbody></table></section>
 <section class="panel"><h2>浸透・貯留アニメーション</h2>
 <div class="diagram" id="diagram">
@@ -39,17 +42,17 @@
 <div class="actions"><button class="primary" id="play">▶ 再生</button><button id="pause">Ⅱ 一時停止</button><button id="reset">↺ リセット</button><label>再生速度 <select id="speed"><option value="1">1倍</option><option value="2" selected>2倍</option><option value="5">5倍</option><option value="10">10倍</option></select></label></div>
 <p class="muted">模式図は水収支に基づく簡易モデルです。実際の不飽和浸透、層内の水分分布、材料ごとの流動特性を詳細に再現するものではありません。各層の飽和透水係数と既存地盤の設計浸透強度を用いた簡易計算です。</p>
 </section>
-<section class="panel"><h2>計算式・前提</h2><p class="muted">雨水流入量＝降雨強度×集水面積×流出係数。各層の貯留容量＝施工面積×層厚×空隙率。雨水は上層から下層へ移動し、最下層から既存地盤へ浸透します。各層間の通水量は材料の飽和透水係数を上限とし、既存地盤への浸透量は地盤の設計浸透強度を上限とします。層の貯留容量を超えた水は地表面への溢水として計上します。</p></section>
+<section class="panel"><h2>計算式・前提</h2><p class="muted">雨水流入量＝降雨強度×集水面積×流出係数。底面積＝雨庭の幅W×長さL。比浸透量KfはExcel「設計浸透量」シートの係数式（Kf＝a×H＋b）で算出し、a・bはW・Lから求めます。設計水頭Hは選択した全層の厚さの合計です。基準浸透量Qf＝地盤の透水係数k0×Kf、設計浸透量Q＝影響係数α×Qf。空隙貯留量＝底面積×各層厚×空隙率。遅延効果＝空隙貯留量÷（雨水流入量−設計浸透量）。流入量が設計浸透量以下の場合は全量浸透（貯留不要）と表示します。アニメーション上の地盤浸透は、設計浸透量と材料の通水能力の小さい方を上限とします。</p></section>
 </main>
 <script>
 (()=>{
 const MATERIALS={
  'CAプラス':{k:1.2e-4,porosity:25,thickness:30},
- 'SP':{k:6.3e-5,porosity:40,thickness:20},
+ 'SP':{k:6.3e-5,porosity:30,thickness:20},
  'エコロベースネオX':{k:1.6e-4,porosity:40,thickness:100}
 };
-const p={intensity:100,catchArea:100,runoff:1,duration:2,area:100,ground:10,layerCount:1,
- layers:[{name:'エコロベースネオX',thickness:100,porosity:40,k:1.6e-4},{name:'SP',thickness:20,porosity:40,k:6.3e-5}]};
+const p={intensity:100,catchArea:100,runoff:1,duration:2,width:10,length:10,area:100,ground:0.036,alpha:0.81,layerCount:1,
+ layers:[{name:'エコロベースネオX',thickness:100,porosity:40,k:1.6e-4},{name:'SP',thickness:20,porosity:30,k:6.3e-5}]};
 const $=id=>document.getElementById(id),fmt=(v,n=3)=>Number(v).toLocaleString('ja-JP',{minimumFractionDigits:n,maximumFractionDigits:n});
 let c={},t=0,playing=false,last=0,raf=0;
 const rainDefs=[['intensity','対策降雨強度 I','mm/h',0,300,1],['catchArea','集水面積 A','m²',1,5000,1],['runoff','流出係数 C','',0,1,.01],['duration','降雨継続時間','h',0,48,.1]];
@@ -85,7 +88,7 @@ function renderLayerSettings(){
 }
 function readInputs(){
  rainDefs.forEach(([key])=>p[key]=controls[key].get());
- p.area=Number($('area').value);p.ground=Number($('ground').value);
+ p.width=Number($('width').value);p.length=Number($('length').value);p.area=p.width*p.length;p.ground=Number($('ground').value);p.alpha=Number($('alpha').value);
  p.layerCount=Number($('layerCount').value);
  p.layers.slice(0,p.layerCount).forEach(l=>{if(l.controls){l.thickness=l.controls.thickness.get();l.porosity=l.controls.porosity.get();l.k=l.controls.k.get()}});
 }
@@ -94,18 +97,32 @@ function calculate(){
  readInputs();
  const layers=p.layers.slice(0,p.layerCount).map(l=>({...l,capacity:p.area*l.thickness/100*l.porosity/100,rate:l.k*3600*p.area}));
  const inflow=p.intensity/1000*p.catchArea*p.runoff;
- const groundRate=p.ground/1000*p.area;
+ const H=layers.reduce((s,l)=>s+l.thickness,0)/100;
+ const coefA=3.297*p.length+(1.971*p.width+4.663);
+ const coefB=(1.401*p.width+0.684)*p.length+(1.214*p.width-0.834);
+ const Kf=coefA*H+coefB;
+ const Qf=p.ground*Kf;
+ const groundRate=p.alpha*Qf;
  const materialRate=Math.min(...layers.map(l=>l.rate));
  const effectiveRate=Math.min(materialRate,groundRate);
- c={layers,inflow,groundRate,materialRate,effectiveRate,capacity:layers.reduce((s,l)=>s+l.capacity,0),total:Math.max(48,p.duration+layers.reduce((s,l)=>s+l.capacity,0)/Math.max(effectiveRate,.000001)+2)};
+ const capacity=layers.reduce((s,l)=>s+l.capacity,0);
+ const netInflow=inflow-groundRate;
+ const delayHours=netInflow>1e-9?capacity/netInflow:null;
+ c={layers,inflow,groundRate,materialRate,effectiveRate,capacity,Kf,Qf,coefA,coefB,H,netInflow,delayHours,total:Math.max(48,p.duration+capacity/Math.max(effectiveRate,.000001)+2)};
  $('capacity').textContent=fmt(c.capacity);
  $('materialRate').textContent=fmt(materialRate,4);
  $('groundRate').textContent=fmt(groundRate,4);
  $('effectiveRate').textContent=fmt(effectiveRate,4);
+ $('delayEffect').textContent=delayHours===null?'全量浸透':clock(delayHours);
+ $('delayNote').textContent=delayHours===null?'貯留不要':fmt(delayHours,2)+' h（推定）';
  const rows=[
+ ['雨庭の幅 W',fmt(p.width,2)+' m'],['雨庭の長さ L',fmt(p.length,2)+' m'],['底面積 W×L',fmt(p.area,2)+' m²'],
+ ['設計水頭 H（各層厚の合計）',fmt(H,2)+' m'],['地盤の透水係数 k0',fmt(p.ground,3)+' m/h'],['影響係数 α',fmt(p.alpha,2)],
+ ['係数 a',fmt(coefA,3)],['係数 b',fmt(coefB,3)],['比浸透量 Kf',fmt(Kf,3)+' m²'],['基準浸透量 Qf = k0×Kf',fmt(Qf,4)+' m³/h'],['設計浸透量 Q = α×Qf',fmt(groundRate,4)+' m³/h'],
+ ['空隙貯留量（全層合計）',fmt(capacity,4)+' m³'],['遅延効果（空隙貯留量÷（流入量−設計浸透量））',delayHours===null?'全量浸透（貯留不要）':fmt(delayHours,3)+' h（'+clock(delayHours)+'）'],
  ['層構成',p.layerCount+'層'],
  ...layers.flatMap((l,i)=>[[((i===0)?'上層材':'下層材')+' 商品名',l.name],[((i===0)?'上層材':'下層材')+' 層厚',fmt(l.thickness,1)+' cm'],[l.name+' 空隙率',fmt(l.porosity,1)+' %'],[l.name+' 飽和透水係数',l.k.toExponential(2)+' m/sec'],[l.name+' 貯留容量',fmt(l.capacity)+' m³']]),
- ['雨水流入量',fmt(inflow,4)+' m³/h'],['降雨継続時間',fmt(p.duration,2)+' h'],['地盤設計浸透能力',fmt(groundRate,4)+' m³/h'],['降雨終了までの流入総量',fmt(inflow*p.duration)+' m³']
+ ['雨水流入量',fmt(inflow,4)+' m³/h'],['降雨継続時間',fmt(p.duration,2)+' h'],['基盤の通水能力',fmt(materialRate,4)+' m³/h'],['実効浸透能力（材料・地盤の小さい方）',fmt(effectiveRate,4)+' m³/h'],['降雨終了までの流入総量',fmt(inflow*p.duration)+' m³']
  ];
  $('resultRows').innerHTML=rows.map(x=>'<tr><td style="padding:8px;border-bottom:1px solid #e5ece8">'+x[0]+'</td><td style="padding:8px;text-align:right;border-bottom:1px solid #e5ece8">'+x[1]+'</td></tr>').join('');
  $('time').max=c.total;t=Math.min(t,c.total);
@@ -157,7 +174,7 @@ function tick(now){if(!playing)return;if(!last)last=now;t+=(now-last)/1000*.12*N
 $('play').onclick=()=>{if(playing)return;if(t>=c.total)t=0;playing=true;last=0;$('play').textContent='▶ 再生中';raf=requestAnimationFrame(tick)};
 $('pause').onclick=pause;$('reset').onclick=()=>{pause();t=0;render()};$('time').oninput=()=>{pause();t=Number($('time').value);render()};
 $('layerCount').onchange=()=>{p.layerCount=Number($('layerCount').value);renderLayerSettings();calculate()};
-$('area').onchange=calculate;$('ground').onchange=calculate;
+['width','length','ground','alpha'].forEach(id=>$(id).onchange=calculate);
 renderLayerSettings();calculate();
 })();
 </script>
