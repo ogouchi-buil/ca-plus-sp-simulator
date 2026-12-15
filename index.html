@@ -65,10 +65,14 @@ let result={},playing=false,raf=0,last=0;
 function fmt(v,n=3){return Number(v).toLocaleString('ja-JP',{minimumFractionDigits:n,maximumFractionDigits:n})}
 function addInput(d){
  const [id,label,unit,value,min,max,step,group]=d,host=$(group),wrap=document.createElement('div');wrap.className='field';
- wrap.innerHTML='<label>'+label+(unit?'（'+unit+'）':'')+'</label><div class="pair"><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"><input type="number" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"></div>';
+ wrap.innerHTML='<label>'+label+(unit?'（'+unit+'）':'')+'</label><div class="pair"><input type="range" data-param="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"><input type="number" data-param="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"></div>';
  const [range,num]=wrap.querySelectorAll('input');
- const update=v=>{v=Number(v);if(!Number.isFinite(v))v=value;v=Math.max(min,Math.min(max,v));range.value=v;num.value=v;calculate()};
- range.oninput=()=>update(range.value);num.onchange=()=>update(num.value);host.append(wrap);state[id]=value;
+ state[id]=value;
+ const update=(v,source)=>{if(v===''||!Number.isFinite(Number(v)))return;v=Math.max(min,Math.min(max,Number(v)));state[id]=v;if(source!==range)range.value=v;if(source!==num)num.value=v;calculate()};
+ range.addEventListener('input',()=>update(range.value,range));
+ num.addEventListener('input',()=>update(num.value,num));
+ num.addEventListener('change',()=>update(num.value,num));
+ host.append(wrap);
 }
 defs.forEach(addInput);
 function renderLayerSettings(){
@@ -94,6 +98,11 @@ function renderLayerSettings(){
  }
 }
 function calculate(){
+ // 入力欄の現在値を毎回読み取り、計算用stateと同期する
+ ['intensity','catchArea','runoff','width','length','k0','alpha'].forEach(id=>{
+  const el=document.querySelector('[data-param="'+id+'"]');
+  if(el && el.value!=='' && Number.isFinite(Number(el.value)))state[id]=Number(el.value);
+ });
  const count=Number($('layerCount').value),layers=state.layers.slice(0,count).map(x=>({...x,capacity:state.width*state.length*x.thickness/100*x.porosity/100}));
  const area=state.width*state.length,H=layers.reduce((s,l)=>s+l.thickness/100,0);
  const a=3.297*state.length+(1.971*state.width+4.663);
