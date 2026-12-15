@@ -137,7 +137,7 @@ function simulate(hours){
  const area=result.area,dt=.01,steps=Math.ceil(hours/dt);
  const groundRate=Math.min(state.k0*result.Kf*state.alpha,
    layers[n-1].k*3600*area);
- const transferRates=layers.slice(0,-1).map(l=>l.k*3600*area);
+ const transferRates=layers.slice(0,-1).map((l,i)=>Math.min(l.k,layers[i+1].k)*3600*area);
  for(let j=0;j<steps;j++){
   const step=Math.min(dt,hours-j*dt);if(step<=0)break;
   stores[0]+=result.Q1*step;
