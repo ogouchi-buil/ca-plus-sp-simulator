@@ -1,166 +1,164 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#173d35">
-<title>CAプラス・SP 雨水貯留シミュレーション</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雨水貯留・浸透シミュレーション</title>
 <style>
-:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#182a27;background:#f3f6f4}
-*{box-sizing:border-box}body{margin:0}header{background:#173d35;color:white;padding:24px max(18px,calc((100% - 1080px)/2))}
-header h1{font-size:clamp(21px,4vw,30px);margin:0 0 7px}header p{margin:0;color:#d5e5df;font-size:14px}
-main{max-width:1080px;margin:22px auto;padding:0 16px 40px;display:grid;gap:16px}
-.panel{background:white;border:1px solid #dce6e1;border-radius:14px;padding:17px;box-shadow:0 3px 12px #183b3010}
-h2{font-size:17px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
-label{font-size:13px;color:#53645e;display:block;margin-bottom:5px}
-input[type=number]{width:100%;padding:9px;border:1px solid #cbd8d1;border-radius:8px;font:inherit}
-input[type=range]{width:100%;accent-color:#197a62}
-.control{display:grid;grid-template-columns:1fr 92px;gap:9px;align-items:center}
-.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
-.metric{background:#f0f5f2;padding:12px;border-radius:10px;min-width:0}
-.metric small{color:#5c7068}.metric strong{display:block;font-size:21px;margin:3px 0;overflow-wrap:anywhere}
-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}td{padding:9px 5px;border-bottom:1px solid #e5ece8}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.diagram{height:320px;display:flex;flex-direction:column;gap:8px;background:#eef3f0;padding:15px;border-radius:12px}
-.layer{position:relative;flex:1;border:1px solid #8b978e;border-radius:7px;overflow:hidden;min-height:65px;display:flex;justify-content:space-between;align-items:flex-start;padding:10px;color:#26342e;font-size:13px;font-weight:650}
-.ca{background:#c9aa7d}.sp{background:#aaa}.ground{background:#806c59;color:white;align-items:center;justify-content:center;flex-direction:column}
-.fill{position:absolute;bottom:0;left:0;right:0;background:#299bd0aa;transition:height .15s;pointer-events:none}
-.layer span{position:relative;z-index:1;text-shadow:0 1px #ffffff70}
-.arrow{text-align:center;color:#1676a5;font-size:12px;font-weight:700}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin-top:12px}
-.stat{background:#f0f5f2;border-radius:9px;padding:10px}.stat small{display:block;color:#62736c}.stat b{font-size:19px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
-button{border:1px solid #b9cbc2;border-radius:8px;background:white;padding:9px 14px;font:inherit;cursor:pointer}
-button.primary{background:#176e58;color:white;border-color:#176e58}
-.muted{color:#667770;font-size:12px;line-height:1.65}
-.status{padding:10px;background:#f0f5f2;border-radius:8px;font-size:13px;margin-top:10px}
-input[type=range]{cursor:pointer}
-.diagram{position:relative;overflow:hidden}
-.rain-layer{position:absolute;inset:0 0 auto;height:78px;pointer-events:none;z-index:5;overflow:hidden;opacity:0;transition:opacity .2s}
-.raindrop{position:absolute;top:-20px;width:2px;height:15px;border-radius:3px;background:linear-gradient(to bottom,#9bdcff,#168bd0);transform:rotate(13deg);animation:rainfall .62s linear infinite}
-@keyframes rainfall{to{transform:translate(10px,105px) rotate(13deg);opacity:.15}}
-.surface-water{position:absolute;left:0;right:0;top:69px;height:0;background:linear-gradient(180deg,#59b9e9aa,#168bd088);z-index:4;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#073b5a;font-size:11px;font-weight:700;transition:height .2s;pointer-events:none}
-.surface-water span{white-space:nowrap;opacity:0}
-.spill-layer{position:absolute;left:0;right:0;top:75px;height:78px;z-index:6;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .2s}
-.spill-stream{position:absolute;top:-3px;width:5px;height:36px;border-radius:5px;background:linear-gradient(#8edaff,#168bd0);box-shadow:0 0 5px #4ab8ec88;animation:spillflow .55s linear infinite}
-@keyframes spillflow{to{transform:translateY(85px);opacity:.1}}
-@media(max-width:520px){main{padding:0 10px 28px}.panel{padding:13px}.control{grid-template-columns:1fr 82px}}
+:root{font-family:system-ui,sans-serif;color:#20332d;background:#f2f6f3}*{box-sizing:border-box}body{margin:0}header{background:#173d35;color:white;padding:22px max(16px,calc((100% - 1050px)/2))}h1{font-size:clamp(21px,4vw,29px);margin:0 0 6px}header p{margin:0;color:#d8e7df;font-size:14px}main{max-width:1050px;margin:20px auto;padding:0 14px 40px;display:grid;gap:15px}.panel{background:white;border:1px solid #dce6e1;border-radius:13px;padding:16px;box-shadow:0 3px 12px #183b3010}h2{font-size:17px;margin:0 0 13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}.field label{display:block;font-size:13px;color:#53645e;margin-bottom:5px}.pair{display:grid;grid-template-columns:1fr 88px;gap:8px;align-items:center}input[type=number]{width:100%;padding:8px;border:1px solid #cbd8d1;border-radius:7px;font:inherit}input[type=range]{width:100%;accent-color:#197a62}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}.metric,.stat{background:#f0f5f2;border-radius:9px;padding:11px}.metric small,.stat small{color:#5c7068}.metric strong{display:block;font-size:21px;margin:3px 0}.diagram{height:310px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:8px;background:#eef3f0;padding:14px;border-radius:10px}.surface-water[hidden]{display:none!important}.surface-water{display:none;flex:0 0 0;height:0;min-height:0;overflow:visible;align-items:center;justify-content:center;position:relative;background:linear-gradient(180deg,#a9eaff 0%,#55c8f0 48%,#078bc8 100%);color:#fff;font-size:14px;font-weight:800;border-radius:8px;z-index:5;pointer-events:none}.surface-water.active{display:flex;flex:0 0 38px;height:38px;min-height:38px;border:2px solid #087eb5;box-shadow:0 4px 12px #087eb977,inset 0 3px 8px #ffffffb0;animation:waterPulse 1.3s ease-in-out infinite alternate}.surface-water.active:before{content:"";position:absolute;left:0;right:0;top:4px;height:7px;border-top:3px solid #f0fdff;border-radius:50%;opacity:1;animation:waveMove .8s ease-in-out infinite alternate}.surface-water.active:after{content:"";position:absolute;left:0;right:0;top:12px;height:3px;background:repeating-linear-gradient(90deg,transparent 0 24px,#e8fbff 25px 42px,transparent 43px 68px);opacity:.9;animation:waveSlide .9s linear infinite}.surface-label{position:relative;z-index:2;padding:4px 16px;border-radius:20px;background:#045276;color:#fff;letter-spacing:.05em;text-shadow:0 1px 2px #003b55;box-shadow:0 2px 5px #004c6b88}.spill{display:none;position:absolute;top:28px;width:13px;height:42px;border-radius:0 0 8px 8px;background:linear-gradient(90deg,#078bc8,#d7f8ff 48%,#078bc8);box-shadow:0 3px 8px #087eb988;z-index:8}.surface-water.active .spill{display:block;animation:spillFlow .38s ease-in-out infinite alternate}.spill-left{left:3%}.spill-right{right:3%}@keyframes waterPulse{from{filter:saturate(.95)}to{filter:saturate(1.2)}}@keyframes waveMove{from{transform:translateX(-5px) scaleX(.94)}to{transform:translateX(5px) scaleX(1.02)}}@keyframes waveSlide{from{background-position:0 0}to{background-position:90px 0}}@keyframes spillFlow{from{height:23px;opacity:.75}to{height:37px;opacity:1}}.layer{position:relative;flex:1;min-height:75px;border:1px solid #8b978e;border-radius:7px;overflow:hidden;display:flex;justify-content:space-between;align-items:flex-start;padding:11px;color:#26342e;font-size:13px;font-weight:650;background:#c6a77b}.ground{background:#806c59;color:white;align-items:center;justify-content:center;flex-direction:column}.fill{position:absolute;bottom:0;left:0;right:0;background:#299bd0aa;transition:height .12s}.layer span{position:relative;z-index:1;text-shadow:0 1px #ffffff70}.ground span{text-shadow:none}.arrow{text-align:center;color:#1676a5;font-size:12px;font-weight:700}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-top:12px}.stat b{display:block;font-size:19px;margin-top:3px}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}button{border:1px solid #b9cbc2;border-radius:8px;background:white;padding:9px 14px;font:inherit;cursor:pointer}button.primary{background:#176e58;color:white;border-color:#176e58}.muted{color:#667770;font-size:12px;line-height:1.65}.status{padding:10px;background:#f0f5f2;border-radius:8px;font-size:13px;margin-top:10px}.rain{position:absolute;inset:0 0 auto;height:75px;pointer-events:none;overflow:hidden;opacity:0;z-index:4}.drop{position:absolute;top:-15px;width:2px;height:14px;background:#168bd0;animation:fall .6s linear infinite}@keyframes fall{to{transform:translate(8px,90px);opacity:.1}}@media(max-width:520px){main{padding:0 9px 25px}.panel{padding:12px}}
 </style>
 </head>
 <body>
-<header><h1>CAプラス・SP 雨水貯留シミュレーション</h1><p>空隙率・降雨条件・層厚を変更し、浸透と貯留の時間変化を確認できます。</p></header>
+<header><h1>雨水貯留・浸透シミュレーション</h1><p>材料と層構成を選択し、雨水の貯留・浸透・溢水の時間変化を確認できます。</p></header>
 <main>
 <section class="panel"><h2>降雨・集水条件</h2><div class="grid" id="rainControls"></div></section>
-<section class="panel"><h2>雨庭・基盤条件</h2><div class="grid" id="layerControls"></div></section>
-<section class="panel"><h2>空隙率の設定</h2><div class="grid" id="porosityControls"></div><p class="muted">数値入力は0～100％。スライダーは操作しやすい0～80％です。</p></section>
-<section class="panel"><h2>浸透計算条件</h2><div class="grid" id="infilControls"></div></section>
-<section class="panel"><h2>計算結果</h2><div class="metrics">
-<div class="metric"><small>比浸透量（Kf）</small><strong id="Kf">—</strong><small>m²</small></div>
-<div class="metric"><small>基準浸透量（Qf）</small><strong id="Qf">—</strong><small>m³/h</small></div>
-<div class="metric"><small>対策雨量（Q1）</small><strong id="Q1">—</strong><small>m³/h</small></div>
-<div class="metric"><small>設計浸透量（Q）</small><strong id="Q">—</strong><small>m³/h</small></div>
-<div class="metric"><small>浸透強度 Fc</small><strong id="Fc">—</strong><small>mm/h</small></div>
-<div class="metric"><small>貯留完了まで</small><strong id="delay">—</strong><small>経過時間</small></div>
-</div><table><tbody id="resultRows"></tbody></table><p class="muted" id="calcNote"></p></section>
-<section class="panel"><h2>浸透・貯留アニメーション</h2><div class="diagram" id="diagram">
-<div class="rain-layer" id="rainLayer" aria-hidden="true"></div>
-<div class="surface-water" id="surfaceWater"><span>表面に水がたまっています</span></div>
-<div class="spill-layer" id="spillLayer" aria-hidden="true"></div>
-<div class="arrow">↓ 雨水流入（Q1）</div>
-<div class="layer ca"><div class="fill" id="waterCA"></div><span>上層 CAプラス</span><span id="caLabel">0 / 0 m³</span></div>
-<div class="arrow">↑ SP満水後、CAプラスへ貯留</div>
-<div class="layer sp"><div class="fill" id="waterSP"></div><span>下層 SP</span><span id="spLabel">0 / 0 m³</span></div>
-<div class="arrow">↓ 地盤へ浸透（Q）</div>
-<div class="layer ground"><span>既存地盤</span><span id="groundLabel">浸透累計 0 m³</span></div>
-</div><div class="status" id="stage">開始前：雨水はまだ流入していません。</div>
-<div class="stats">
-<div class="stat"><small>現在の貯留量</small><b id="storedNow">0.000 m³</b></div>
-<div class="stat"><small>貯留率</small><b id="storedPct">0.0%</b></div>
-<div class="stat"><small>地盤への浸透累計</small><b id="infilNow">0.000 m³</b></div>
-<div class="stat"><small>表面溢水累計</small><b id="overflowNow">0.000 m³</b></div>
+<section class="panel"><h2>基盤・材料条件</h2>
+<div class="grid">
+<div class="field"><label for="layerCount">層構成</label><select id="layerCount"><option value="1">1層</option><option value="2">2層</option></select></div>
+<div class="field"><label for="ground">既存地盤の設計浸透強度（mm/h）</label><input type="number" id="ground" min="0" max="500" step="0.5" value="10"></div>
+<div class="field"><label for="area">施工面積（m²）</label><input type="number" id="area" min="1" max="5000" step="1" value="100"></div>
 </div>
-<p><b id="clock">0時間00分</b> <span class="muted" id="decimal">0.000 h 経過</span></p>
-<label for="time">時間操作</label><input id="time" type="range" min="0" max="5" step=".001" value="0">
-<div class="actions"><button class="primary" id="play">▶ 再生</button><button id="pause">Ⅱ 一時停止</button><button id="reset">↺ リセット</button><label for="speed">再生速度</label><select id="speed"><option value="1">1倍</option><option value="2" selected>2倍</option><option value="5">5倍</option><option value="10">10倍</option></select></div>
-<p class="muted">模式図は水収支に基づく簡易モデルです。実際の不飽和浸透、層内の水分分布、材料ごとの流動特性を再現するものではありません。</p></section>
-<section class="panel"><h2>計算式・前提</h2><p class="muted">CAプラス貯留量＝上層厚×底面積×CAプラス空隙率。SP貯留量＝下層厚×底面積×SP空隙率。貯留流量＝max（対策雨量Q1－設計浸透量Q, 0）。SPが先に満水となり、その後CAプラスへ貯留します。両層が満杯になった後の余剰水は表面溢水として計上します。</p><p class="muted">比浸透量の式は、画面内の簡易計算式（Kf＝aH＋b）を使用しています。正式な設計・申請用途では、採用する設計基準、材料試験値、現地条件に照らして式・係数を確認してください。</p></section>
+<div id="layerSettings" class="grid" style="margin-top:14px"></div>
+<p class="muted">材料を選択すると、各材料の初期値（飽和透水係数・空隙率・層厚）が設定されます。数値は必要に応じて変更できます。</p>
+</section>
+<section class="panel"><h2>計算結果</h2><div class="metrics">
+<div class="metric"><small>総貯留容量</small><strong id="capacity">—</strong><small>m³</small></div>
+<div class="metric"><small>基盤の通水能力</small><strong id="materialRate">—</strong><small>m³/h</small></div>
+<div class="metric"><small>地盤設計浸透能力</small><strong id="groundRate">—</strong><small>m³/h</small></div>
+<div class="metric"><small>実効浸透能力</small><strong id="effectiveRate">—</strong><small>m³/h</small></div>
+</div><table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:12px"><tbody id="resultRows"></tbody></table></section>
+<section class="panel"><h2>浸透・貯留アニメーション</h2>
+<div class="diagram" id="diagram">
+<div class="rain" id="rainFx"></div><div class="arrow">↓ 雨水流入</div>
+<div class="surface-water" id="surfaceWater" aria-live="polite" hidden style="display:none!important"><span class="surface-label">表面に水がたまっています</span><i class="spill spill-left"></i><i class="spill spill-right"></i></div>
+<div id="visualLayers"></div>
+</div>
+<div class="status" id="stage">開始前：雨水はまだ流入していません。</div>
+<div class="stats" id="liveStats"></div>
+<p><b id="clock">0時間00分</b>　<span class="muted" id="decimal">0.000 h 経過</span></p>
+<label for="time" class="muted">時間操作</label><input id="time" type="range" min="0" max="48" step=".01" value="0" style="width:100%">
+<div class="actions"><button class="primary" id="play">▶ 再生</button><button id="pause">Ⅱ 一時停止</button><button id="reset">↺ リセット</button><label>再生速度 <select id="speed"><option value="1">1倍</option><option value="2" selected>2倍</option><option value="5">5倍</option><option value="10">10倍</option></select></label></div>
+<p class="muted">模式図は水収支に基づく簡易モデルです。実際の不飽和浸透、層内の水分分布、材料ごとの流動特性を詳細に再現するものではありません。各層の飽和透水係数と既存地盤の設計浸透強度を用いた簡易計算です。</p>
+</section>
+<section class="panel"><h2>計算式・前提</h2><p class="muted">雨水流入量＝降雨強度×集水面積×流出係数。各層の貯留容量＝施工面積×層厚×空隙率。雨水は上層から下層へ移動し、最下層から既存地盤へ浸透します。各層間の通水量は材料の飽和透水係数を上限とし、既存地盤への浸透量は地盤の設計浸透強度を上限とします。層の貯留容量を超えた水は地表面への溢水として計上します。</p></section>
 </main>
 <script>
 (()=>{
-const defaults={I:100,A:100,C:1,W:10,L:10,upper:.3,lower:.2,caPorosity:25,spPorosity:40,k0:.036,alpha:.81};
-const p={...defaults};let c={},t=0,playing=false,last=0,raf=0;
-const specs=[
-['rainControls',[['I','対策降雨強度 I','mm/h',0,300,1],['A','集水面積 A','m²',1,1000,1],['C','流出係数 C','',0,1,.01]]],
-['layerControls',[['W','幅 W','m',.1,50,.1],['L','長さ L','m',.1,50,.1],['upper','上層材 CAプラス厚','m',0,1,.01],['lower','下層材 SP厚','m',0,1,.01]]],
-['porosityControls',[['caPorosity','CAプラス空隙率','%',0,80,1],['spPorosity','SP空隙率','%',0,80,1]]],
-['infilControls',[['k0','地盤の透水係数 k0','m/h',0,.2,.001],['alpha','影響係数 α','',0,1,.01]]]
-];
+const MATERIALS={
+ 'CAプラス':{k:1.2e-4,porosity:25,thickness:30},
+ 'SP':{k:6.3e-5,porosity:40,thickness:20},
+ 'エコロベースネオX':{k:1.6e-4,porosity:40,thickness:100}
+};
+const p={intensity:100,catchArea:100,runoff:1,duration:2,area:100,ground:10,layerCount:1,
+ layers:[{name:'エコロベースネオX',thickness:100,porosity:40,k:1.6e-4},{name:'SP',thickness:20,porosity:40,k:6.3e-5}]};
 const $=id=>document.getElementById(id),fmt=(v,n=3)=>Number(v).toLocaleString('ja-JP',{minimumFractionDigits:n,maximumFractionDigits:n});
-function makeControls(){
- specs.forEach(([id,items])=>items.forEach(([key,name,unit,min,max,step])=>{
- const wrap=document.createElement('div');wrap.innerHTML=`<label>${name}${unit?'（'+unit+'）':''}</label><div class="control"><input type="range" min="${min}" max="${max}" step="${step}" value="${defaults[key]}" id="r-${key}"><input type="number" min="0" max="${key.includes('Porosity')?100:100000}" step="${step}" value="${defaults[key]}" id="n-${key}"></div>`;
- $(id).append(wrap);
- const r=$('r-'+key),n=$('n-'+key);
- r.addEventListener('input',()=>{p[key]=+r.value;n.value=r.value;calculate()});
- n.addEventListener('change',()=>{let v=Number(n.value);if(!Number.isFinite(v))v=p[key];v=Math.max(0,Math.min(key.includes('Porosity')?100:100000,v));p[key]=v;n.value=v;r.value=Math.min(+r.max,v);calculate()});
- }));
+let c={},t=0,playing=false,last=0,raf=0;
+const rainDefs=[['intensity','対策降雨強度 I','mm/h',0,300,1],['catchArea','集水面積 A','m²',1,5000,1],['runoff','流出係数 C','',0,1,.01],['duration','降雨継続時間','h',0,48,.1]];
+function addField(parent,key,label,unit,min,max,step,value){
+ const wrap=document.createElement('div');wrap.className='field';
+ wrap.innerHTML='<label>'+label+(unit?'（'+unit+'）':'')+'</label><div class="pair"><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"><input type="number" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"></div>';
+ const [r,n]=wrap.querySelectorAll('input');
+ const set=v=>{v=Number(v);if(!Number.isFinite(v))v=Number(value);v=Math.max(min,Math.min(max,v));r.value=v;n.value=v;return v};
+ r.oninput=()=>{n.value=r.value;onChange()};
+ n.onchange=()=>{set(n.value);onChange()};
+ parent.append(wrap);
+ return {set,get:()=>Number(n.value),wrap};
 }
-const clock=h=>{let m=Math.max(0,Math.floor(h*60+1e-7));return Math.floor(m/60)+'時間'+String(m%60).padStart(2,'0')+'分'};
+const controls={};
+rainDefs.forEach(([key,label,unit,min,max,step])=>controls[key]=addField($('rainControls'),key,label,unit,min,max,step,p[key]));
+function materialOptions(selected){return Object.keys(MATERIALS).map(n=>'<option '+(n===selected?'selected':'')+'>'+n+'</option>').join('')}
+function renderLayerSettings(){
+ const host=$('layerSettings');host.innerHTML='';
+ for(let i=0;i<p.layerCount;i++){
+  const layer=p.layers[i],card=document.createElement('div');card.className='panel';card.style.padding='12px';card.style.boxShadow='none';
+  card.innerHTML='<h2 style="font-size:15px">'+(i===0?'上層材':'下層材')+'</h2><div class="field"><label>商品名</label><select class="product">'+materialOptions(layer.name)+'</select></div><div class="grid fields"></div>';
+  host.append(card);
+  const select=card.querySelector('select');
+  select.onchange=()=>{const m=MATERIALS[select.value];layer.name=select.value;layer.thickness=m.thickness;layer.porosity=m.porosity;layer.k=m.k;renderLayerSettings();calculate()};
+  const fields=card.querySelector('.fields');
+  layer.controls={
+   thickness:addField(fields,'thickness','層厚','cm',0,300,1,layer.thickness),
+   porosity:addField(fields,'porosity','空隙率','%',0,80,1,layer.porosity),
+   k:addField(fields,'k','飽和透水係数','m/sec',0,0.001,0.000001,layer.k)
+  };
+  Object.entries(layer.controls).forEach(([key,ctrl])=>{const update=()=>{layer[key]=ctrl.get();calculate()};ctrl.wrap.querySelector('input[type=range]').oninput=e=>{ctrl.wrap.querySelector('input[type=number]').value=e.target.value;update()};ctrl.wrap.querySelector('input[type=number]').onchange=e=>{ctrl.set(e.target.value);update()}});
+ }
+}
+function readInputs(){
+ rainDefs.forEach(([key])=>p[key]=controls[key].get());
+ p.area=Number($('area').value);p.ground=Number($('ground').value);
+ p.layerCount=Number($('layerCount').value);
+ p.layers.slice(0,p.layerCount).forEach(l=>{if(l.controls){l.thickness=l.controls.thickness.get();l.porosity=l.controls.porosity.get();l.k=l.controls.k.get()}});
+}
+function clock(h){let m=Math.floor(h*60+1e-7);return Math.floor(m/60)+'時間'+String(m%60).padStart(2,'0')+'分'}
 function calculate(){
-let {I,A,C,W,L,upper,lower,caPorosity,spPorosity,k0,alpha}=p;
-let Af=W*L,H=upper+lower,a=3.297*L+(1.971*W+4.663),b=(1.401*W+.684)*L+(1.214*W-.834);
-let Kf=a*H+b,Qf=k0*Kf,Q=alpha*Qf,Q1=I*A*C/1000,capCA=upper*Af*caPorosity/100,capSP=lower*Af*spPorosity/100,cap=capCA+capSP,net=Math.max(0,Q1-Q),delay=net>0?cap/net:null,Fc=A*C>0?Q/(A*C)*1000:null;
-c={Af,H,a,b,Kf,Qf,Q,Q1,capCA,capSP,cap,net,delay,Fc};
-[['Kf',fmt(Kf,4)],['Qf',fmt(Qf,5)],['Q1',fmt(Q1)],['Q',fmt(Q,6)],['Fc',Fc===null?'—':fmt(Fc)]].forEach(([id,v])=>$(id).textContent=v);
-const rows=[['底面積 Af',fmt(Af)+' m²'],['設計水頭 H',fmt(H)+' m'],['係数 a',fmt(a)],['係数 b',fmt(b)],['CAプラス空隙率',fmt(caPorosity,1)+'%'],['SP空隙率',fmt(spPorosity,1)+'%'],['CAプラス貯留量',fmt(capCA)+' m³'],['SP貯留量',fmt(capSP)+' m³'],['空隙貯留量合計',fmt(cap)+' m³'],['SP満水まで',net>0?clock(capSP/net):'貯留なし'],['全層満水まで',delay===null?'貯留不要':clock(delay)]];
-$('resultRows').innerHTML=rows.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('');
-$('delay').textContent=delay===null?'不要':fmt(delay);
-$('calcNote').textContent=Q1>Q?`Q1 − Q = ${fmt(net,5)} m³/h：余剰雨水が貯留されます。`:'Q1 ≤ Q：計算上、流入雨水は全量浸透可能です。';
-let max=Math.max(1,(delay??1)+1);$('time').max=max;t=Math.min(t,max);render();
+ readInputs();
+ const layers=p.layers.slice(0,p.layerCount).map(l=>({...l,capacity:p.area*l.thickness/100*l.porosity/100,rate:l.k*3600*p.area}));
+ const inflow=p.intensity/1000*p.catchArea*p.runoff;
+ const groundRate=p.ground/1000*p.area;
+ const materialRate=Math.min(...layers.map(l=>l.rate));
+ const effectiveRate=Math.min(materialRate,groundRate);
+ c={layers,inflow,groundRate,materialRate,effectiveRate,capacity:layers.reduce((s,l)=>s+l.capacity,0),total:Math.max(48,p.duration+layers.reduce((s,l)=>s+l.capacity,0)/Math.max(effectiveRate,.000001)+2)};
+ $('capacity').textContent=fmt(c.capacity);
+ $('materialRate').textContent=fmt(materialRate,4);
+ $('groundRate').textContent=fmt(groundRate,4);
+ $('effectiveRate').textContent=fmt(effectiveRate,4);
+ const rows=[
+ ['層構成',p.layerCount+'層'],
+ ...layers.flatMap((l,i)=>[[((i===0)?'上層材':'下層材')+' 商品名',l.name],[((i===0)?'上層材':'下層材')+' 層厚',fmt(l.thickness,1)+' cm'],[l.name+' 空隙率',fmt(l.porosity,1)+' %'],[l.name+' 飽和透水係数',l.k.toExponential(2)+' m/sec'],[l.name+' 貯留容量',fmt(l.capacity)+' m³']]),
+ ['雨水流入量',fmt(inflow,4)+' m³/h'],['降雨継続時間',fmt(p.duration,2)+' h'],['地盤設計浸透能力',fmt(groundRate,4)+' m³/h'],['降雨終了までの流入総量',fmt(inflow*p.duration)+' m³']
+ ];
+ $('resultRows').innerHTML=rows.map(x=>'<tr><td style="padding:8px;border-bottom:1px solid #e5ece8">'+x[0]+'</td><td style="padding:8px;text-align:right;border-bottom:1px solid #e5ece8">'+x[1]+'</td></tr>').join('');
+ $('time').max=c.total;t=Math.min(t,c.total);
+ buildDiagram();render();
+}
+function buildDiagram(){
+ const host=$('visualLayers');host.innerHTML='';
+ c.layers.forEach((l,i)=>{
+  const layer=document.createElement('div');layer.className='layer';layer.style.background=i===0?'#c6a77b':(i===1?'#aaa':'#b9aa8f');
+  layer.innerHTML='<div class="fill" id="fill'+i+'"></div><span>'+((i===0)?'上層':'下層')+' '+l.name+'</span><span id="label'+i+'">0 / '+fmt(l.capacity)+' m³</span>';
+  host.append(layer);
+  const arrow=document.createElement('div');arrow.className='arrow';arrow.textContent='↓ '+(i===c.layers.length-1?'既存地盤へ浸透':'下層へ浸透');host.append(arrow);
+ });
+ const ground=document.createElement('div');ground.className='layer ground';ground.innerHTML='<span>既存地盤</span><span id="groundLabel">浸透累計 0 m³</span>';host.append(ground);
+ $('liveStats').innerHTML='<div class="stat"><small>現在の貯留量</small><b id="stored">0.000 m³</b></div><div class="stat"><small>貯留率</small><b id="percent">0.0%</b></div><div class="stat"><small>地盤への浸透累計</small><b id="infil">0.000 m³</b></div><div class="stat"><small>地表面への溢水累計</small><b id="overflow">0.000 m³</b></div>';
+}
+function simulate(hours){
+ const n=c.layers.length,stores=Array(n).fill(0);let inf=0,over=0;
+ const dt=.005,steps=Math.ceil(hours/dt);
+ for(let j=0;j<steps;j++){
+  const now=j*dt,step=Math.min(dt,hours-now);if(step<=0)break;
+  if(now<p.duration)stores[0]+=c.inflow*step;
+  const bottom=n-1;
+  const groundFlow=Math.min(stores[bottom],Math.min(c.layers[bottom].rate,c.groundRate)*step);
+  stores[bottom]-=groundFlow;inf+=groundFlow;
+  for(let i=bottom-1;i>=0;i--){
+   const free=Math.max(0,c.layers[i+1].capacity-stores[i+1]);
+   const transfer=Math.min(stores[i],c.layers[i].rate*step,free);
+   stores[i]-=transfer;stores[i+1]+=transfer;
+  }
+  const excess=Math.max(0,stores[0]-c.layers[0].capacity);
+  stores[0]-=excess;over+=excess;
+ }
+ return {stores,inf,over};
 }
 function render(){
-let incoming=c.net*t,stored=Math.min(c.cap,incoming),sp=Math.min(stored,c.capSP),ca=Math.min(Math.max(0,stored-c.capSP),c.capCA),inf=c.Q*t,overflow=Math.max(0,incoming-c.cap);
-$('waterSP').style.height=(c.capSP?sp/c.capSP*100:0)+'%';$('waterCA').style.height=(c.capCA?ca/c.capCA*100:0)+'%';
-const raining=t>0 && c.Q1>0;
-const rainLayer=$('rainLayer');
-if(raining){
-  rainLayer.style.opacity='1';
-  if(!rainLayer.children.length){
-    for(let i=0;i<34;i++){
-      const drop=document.createElement('i');drop.className='raindrop';
-      drop.style.left=(2+(i*29)%97)+'%';
-      drop.style.animationDelay=(-((i*17)%62)/100)+'s';
-      drop.style.animationDuration=(.48+(i%5)*.09)+'s';
-      rainLayer.appendChild(drop);
-    }
-  }
-}else{rainLayer.style.opacity='0';rainLayer.innerHTML=''}
-const spilling=overflow>0;
-const surface=$('surfaceWater'),spillLayer=$('spillLayer');
-surface.style.height=spilling?'24px':'0px';
-surface.querySelector('span').style.opacity=spilling?'1':'0';
-if(spilling){
-  spillLayer.style.opacity='1';
-  if(!spillLayer.children.length){
-    for(let i=0;i<17;i++){
-      const stream=document.createElement('i');stream.className='spill-stream';
-      stream.style.left=(3+i*5.8)+'%';
-      stream.style.animationDelay=(-i*.075)+'s';
-      spillLayer.appendChild(stream);
-    }
-  }
-}else{spillLayer.style.opacity='0';spillLayer.innerHTML=''}
-$('spLabel').textContent=`${fmt(sp)} / ${fmt(c.capSP)} m³`;$('caLabel').textContent=`${fmt(ca)} / ${fmt(c.capCA)} m³`;
-$('groundLabel').textContent='浸透累計 '+fmt(inf)+' m³';
-$('storedNow').textContent=fmt(stored)+' m³';$('storedPct').textContent=(c.cap?fmt(stored/c.cap*100,1):'0.0')+'%';
-$('infilNow').textContent=fmt(inf)+' m³';$('overflowNow').textContent=fmt(overflow)+' m³';
-$('clock').textContent=clock(t);$('decimal').textContent=fmt(t)+' h 経過';$('time').value=t;
-$('stage').textContent=t===0?'開始前：再生すると雨粒が降り始めます。':c.net===0?'降雨中・全量浸透：空隙への貯留は発生しません。':c.cap===0?'降雨中・表面溢水：貯留容量がないため余剰水が流れ落ちます。':overflow>0?'降雨中・表面溢水：SPとCAプラスが満水になり、表面から水が流れ落ちています。':sp<c.capSP?'降雨中・SP貯留：雨粒が降り、下層SPに雨水がたまっています。':ca<c.capCA?'降雨中・CAプラス貯留：雨粒が降り、上層CAプラスに雨水がたまっています。':'降雨中：両層が満水です。';
+ const v=simulate(t),stored=v.stores.reduce((a,b)=>a+b,0),pct=c.capacity?stored/c.capacity*100:0;
+ v.stores.forEach((s,i)=>{$('fill'+i).style.height=(c.layers[i].capacity?s/c.layers[i].capacity*100:0)+'%';$('label'+i).textContent=fmt(s)+' / '+fmt(c.layers[i].capacity)+' m³'});
+ $('groundLabel').textContent='浸透累計 '+fmt(v.inf)+' m³';
+ $('stored').textContent=fmt(stored)+' m³';$('percent').textContent=fmt(pct,1)+'%';$('infil').textContent=fmt(v.inf)+' m³';$('overflow').textContent=fmt(v.over)+' m³';
+ $('clock').textContent=clock(t);$('decimal').textContent=fmt(t)+' h 経過';$('time').value=t;
+ const rain=t>0&&t<p.duration,fx=$('rainFx');
+ if(rain){fx.style.opacity=1;if(!fx.children.length)for(let i=0;i<30;i++){let d=document.createElement('i');d.className='drop';d.style.left=(i*37%100)+'%';d.style.animationDelay=-(i%7)*.08+'s';fx.append(d)}}else{fx.style.opacity=0;fx.innerHTML=''}
+ const surface=$('surfaceWater'),overflowing=v.over>1e-9;surface.hidden=!overflowing;surface.style.setProperty('display',overflowing?'flex':'none','important');surface.classList.toggle('active',overflowing);
+ $('stage').textContent=t===0?'開始前：雨水はまだ流入していません。':overflowing?'降雨中・表面溢水：基盤の貯留容量を超え、表面から水が流れ落ちています。':rain?'降雨中：雨水が上層から下層へ移動し、地盤へ浸透しています。':stored>1e-6?'降雨終了後：基盤内に残った雨水が地盤へ浸透しています。':'計算終了：基盤内の貯留水は浸透しました。';
 }
 function pause(){playing=false;cancelAnimationFrame(raf);$('play').textContent='▶ 再生'}
-function tick(now){if(!playing)return;if(!last)last=now;t+=(now-last)/1000*.12*+$('speed').value;last=now;if(t>=+$('time').max){t=+$('time').max;pause()}render();if(playing)raf=requestAnimationFrame(tick)}
-$('play').onclick=()=>{if(playing)return;if(t>=+$('time').max)t=0;playing=true;last=0;$('play').textContent='▶ 再生中';raf=requestAnimationFrame(tick)};
-$('pause').onclick=pause;$('reset').onclick=()=>{pause();t=0;render()};$('time').oninput=()=>{pause();t=+$('time').value;render()};
-makeControls();calculate();
+function tick(now){if(!playing)return;if(!last)last=now;t+=(now-last)/1000*.12*Number($('speed').value);last=now;if(t>=c.total){t=c.total;pause()}render();if(playing)raf=requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(playing)return;if(t>=c.total)t=0;playing=true;last=0;$('play').textContent='▶ 再生中';raf=requestAnimationFrame(tick)};
+$('pause').onclick=pause;$('reset').onclick=()=>{pause();t=0;render()};$('time').oninput=()=>{pause();t=Number($('time').value);render()};
+$('layerCount').onchange=()=>{p.layerCount=Number($('layerCount').value);renderLayerSettings();calculate()};
+$('area').onchange=calculate;$('ground').onchange=calculate;
+renderLayerSettings();calculate();
 })();
 </script>
 </body></html>
